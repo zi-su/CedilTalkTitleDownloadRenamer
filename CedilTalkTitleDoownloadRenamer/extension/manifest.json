@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Talk Title Download Renamer",
+  "version": "1.0.0",
+  "description": "Rename downloaded lecture materials using the talk title shown on the page.",
+  "permissions": ["downloads", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["content.js"],
+    "run_at": "document_idle"}
+  ]
+}
