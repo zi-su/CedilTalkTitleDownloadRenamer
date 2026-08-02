@@ -9,6 +9,11 @@ function key(url) {
   } catch (_) { return url; }
 }
 
+function isCedilUrl(value) {
+  try { return new URL(value).hostname === "cedil.cesa.or.jp"; }
+  catch (_) { return false; }
+}
+
 function cleanTitle(value) {
   return String(value || "")
     .replace(/[\\/:*?"<>|\x00-\x1F]/g, " ")
@@ -26,8 +31,11 @@ function extensionOf(filename, url) {
 
 chrome.runtime.onMessage.addListener((message, sender) => {
   if (message?.type !== "talk-title" || !message.title) return;
+  if (!sender.tab?.url || !isCedilUrl(sender.tab.url)) return;
   if (sender.tab?.id !== undefined) latestByTab.set(sender.tab.id, cleanTitle(message.title));
-  for (const url of message.downloadUrls || []) pending.set(key(url), cleanTitle(message.title));
+  for (const url of message.downloadUrls || []) {
+    if (isCedilUrl(url)) pending.set(key(url), cleanTitle(message.title));
+  }
 });
 
 chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
